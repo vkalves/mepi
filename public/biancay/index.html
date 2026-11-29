@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="pt-BR" dir="ltr">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#f8f8f6" />
+    <meta
+      name="description"
+      content="Crie uma página de links com a sua cara e compartilhe na sua bio."
+    />
+    <title>Bianca — escolha seu idioma</title>
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <link rel="stylesheet" href="assets/profile-model.css?v=bianca-theme-1" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        rel="stylesheet"
+        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800&display=swap"
+      />
+    </noscript>
+  </head>
+  <body class="legacy-profile-active">
+    <div id="app" aria-live="polite"></div>
+
+    <template id="tpl-region">
+      <main class="legacy-profile-page bianca-region-page">
+        <section class="card bianca-region-card" aria-label="Escolha seu idioma">
+          <div class="bianca-region-options">
+            <button type="button" data-region="es" lang="es">
+              Español
+              <span class="bianca-region-flags" aria-hidden="true">
+                <img src="assets/flags/mx.png" alt="" width="26" height="18" decoding="async" />
+                <img src="assets/flags/co.png" alt="" width="26" height="18" decoding="async" />
+                <img src="assets/flags/es.png" alt="" width="26" height="18" decoding="async" />
+              </span>
+            </button>
+            <button type="button" data-region="br" lang="pt-BR">
+              Português
+              <span class="bianca-region-flags" aria-hidden="true">
+                <img src="assets/flags/br.png" alt="" width="26" height="18" decoding="async" />
+              </span>
+            </button>
+            <button type="button" data-region="en" lang="en">
+              English
+              <span class="bianca-region-flags" aria-hidden="true">
+                <img src="assets/flags/us.png" alt="" width="26" height="18" decoding="async" />
+                <img src="assets/flags/gb.png" alt="" width="26" height="18" decoding="async" />
+                <img src="assets/flags/ca.png" alt="" width="26" height="18" decoding="async" />
+              </span>
+            </button>
+          </div>
+          <p class="bianca-region-error" role="alert" hidden></p>
+        </section>
+      </main>
+    </template>
+
+    <template id="tpl-profile">
+      <div
+        class="legacy-profile-page"
+        style="
+          --privacy-grad-start: #2aabee;
+          --privacy-grad-end: #229ed9;
+          --bg-grad-start: #eaf6fd;
+          --card-bg: #ffffff;
+          --privacy-text: #343434;
+        "
+      >
+        <main class="card">
+          <div class="theme-toggle-wrap">
+            <button
+              class="theme-toggle"
+              id="themeToggle"
+              data-theme=""
+              type="button"
+              aria-label="Ativar modo escuro"
+            >
+              <svg class="icon-moon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" fill="#4a4a4a"></path>
+              </svg>
+              <svg class="icon-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="12" cy="12" r="4.5" fill="#f2c94c"></circle>
+                <g stroke="#f2c94c" stroke-width="1.8" stroke-linecap="round">
+                  <line x1="12" y1="2" x2="12" y2="4.5"></line>
+                  <line x1="12" y1="19.5" x2="12" y2="22"></line>
+                  <line x1="2" y1="12" x2="4.5" y2="12"></line>
+                  <line x1="19.5" y1="12" x2="22" y2="12"></line>
+                  <line x1="4.9" y1="4.9" x2="6.6" y2="6.6"></line>
+                  <line x1="17.4" y1="17.4" x2="19.1" y2="19.1"></line>
+                  <line x1="4.9" y1="19.1" x2="6.6" y2="17.4"></line>
+                  <line x1="17.4" y1="6.6" x2="19.1" y2="4.9"></line>
+                </g>
+              </svg>
+            </button>
+          </div>
+
+          <button
+            class="avatar-ring"
+            id="avatarRing"
+            type="button"
+            aria-label="Ampliar foto de Bianca Rossi 🦋"
+          >
+            <img
+              src="assets/bianca.jpg"
+              class="avatar"
+              id="avatarImg"
+              alt="Foto de Bianca Rossi 🦋"
+              width="126"
+              height="126"
+              loading="eager"
+              fetchpriority="high"
+              decoding="async"
+              draggable="false"
+            />
+            <svg
+              class="story-ring-svg"
+              viewBox="0 0 136 136"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <defs>
+                <mask
+                  id="storyRingReveal"
+                  maskUnits="userSpaceOnUse"
+                  x="0"
+                  y="0"
+                  width="136"
+                  height="136"
+                >
+                  <rect x="0" y="0" width="136" height="136" fill="black"></rect>
+                  <circle
+                    class="story-ring-reveal"
+                    id="ringReveal"
+                    cx="68"
+                    cy="68"
+                    r="64"
+                    style="stroke-dashoffset: 402.1"
+                  ></circle>
+                </mask>
+              </defs>
+              <circle class="story-ring-track" cx="68" cy="68" r="64"></circle>
+              <circle
+                class="story-ring-arc"
+                id="ringArc"
+                cx="68"
+                cy="68"
+                r="64"
+                mask="url(#storyRingReveal)"
+                style="opacity: 1"
+              ></circle>
+              <circle
+                class="story-ring-solid"
+                id="ringSolid"
+                cx="68"
+                cy="68"
+                r="64"
+                style="opacity: 0"
+              ></circle>
+            </svg>
+          </button>
+
+          <div class="badge">
+            <span class="badge-name">
+              <span id="profile-name">Bianca Rossi 🦋</span>
+              <span class="verified-icon" id="verifiedIcon" aria-label="Conta verificada">
+                <svg class="verified-mark" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    d="M12 1.8 14.5 3.2l2.8-.1 1.1 2.5 2.5 1.1-.1 2.8 1.4 2.5-1.4 2.5.1 2.8-2.5 1.1-1.1 2.5-2.8-.1L12 22.2l-2.5-1.4-2.8.1-1.1-2.5-2.5-1.1.1-2.8L1.8 12l1.4-2.5-.1-2.8 2.5-1.1 1.1-2.5 2.8.1L12 1.8Z"
+                    fill="#3897F0"
+                  ></path>
+                  <path
+                    d="m8.1 12.1 2.4 2.3 5.4-5.3"
+                    fill="none"
+                    stroke="#fff"
+                    stroke-linecap="round"
+                    stroke-linejoin="round"
+                    stroke-width="1.8"
+                  ></path>
+                </svg>
+              </span>
+            </span>
+          </div>
+
+          <div class="title">Ficou Curioso?</div>
+          <div class="subtitle">
+            sim, eu tenho... vem ver meus conteúd0s que nao posto em nenhum outro lugar
+          </div>
+          <div class="online-status">
+            <span class="dot"></span><span id="onlineText">online agora</span>
+          </div>
+
+          <a
+            href="https://abrir.link/BnESz"
+            class="btn btn-telegram"
+            id="telegramBtn"
+            rel="noopener noreferrer"
+          >
+            <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+              <path
+                d="M20.665 3.717l-17.73 6.837c-1.21.486-1.203 1.161-.222 1.462l4.552 1.42 10.532-6.645c.498-.303.953-.14.579.192l-8.533 7.701h-.002l-.002.001-.314 4.692c.46 0 .663-.211.921-.46l2.211-2.15 4.599 3.397c.848.467 1.457.227 1.668-.785l3.019-14.228c.309-1.239-.473-1.8-1.282-1.434z"
+              ></path>
+            </svg>
+            <span id="buttonText">MEU TELEGRAM</span>
+          </a>
+
+          <div class="secure-badge">
+            <svg class="lock-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <rect
+                x="5"
+                y="11"
+                width="14"
+                height="10"
+                rx="2"
+                stroke="currentColor"
+                stroke-width="1.8"
+              ></rect>
+              <path
+                d="M8 11V7a4 4 0 0 1 8 0v4"
+                stroke="currentColor"
+                stroke-width="1.8"
+                stroke-linecap="round"
+              ></path>
+            </svg>
+            <span id="secureText">site seguro e anônimo</span>
+          </div>
+        </main>
+
+        <div class="avatar-lightbox" id="avatarLightbox" role="dialog" aria-label="Foto de perfil ampliada">
+          <div class="lightbox-inner">
+            <div class="lightbox-shimmer"></div>
+            <div class="lightbox-ring"></div>
+            <img
+              src="assets/bianca.jpg"
+              class="avatar-lightbox-img"
+              id="lightboxImg"
+              alt="Foto de Bianca Rossi 🦋"
+              width="330"
+              height="330"
+              decoding="async"
+              draggable="false"
+            />
+          </div>
+        </div>
+
+        <div class="redirect-screen" id="redirectScreen" aria-live="polite">
+          <div class="redirect-text" id="redirectText">abrindo seu link...</div>
+          <div class="redirect-progress-track">
+            <div class="redirect-progress-fill" id="redirectProgressFill"></div>
+          </div>
+        </div>
+      </div>
+    </template>
+
+    <noscript>Ative o JavaScript para usar o Privame.</noscript>
+
+    <script src="assets/page.js" defer></script>
+  </body>
+</html>
