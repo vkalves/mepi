@@ -5,6 +5,8 @@
   "rewrites": [
     { "source": "/biancay", "destination": "/biancay/index.html" },
     { "source": "/biancay/", "destination": "/biancay/index.html" },
+    { "source": "/biancarossi", "destination": "/biancarossi/index.html" },
+    { "source": "/biancarossi/", "destination": "/biancarossi/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
