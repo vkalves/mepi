@@ -9,33 +9,24 @@
   }
 
   body {
-    @apply bg-ink-950 font-sans text-zinc-100 antialiased;
+    @apply bg-white font-sans text-ink antialiased;
   }
 
   ::selection {
-    @apply bg-accent/30 text-white;
+    @apply bg-brand-100 text-ink;
   }
 }
 
-@layer utilities {
-  .bg-grid {
-    background-image:
-      linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
-      linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
-    background-size: 64px 64px;
-    -webkit-mask-image: radial-gradient(
-      ellipse 80% 65% at 50% 0%,
-      #000 35%,
-      transparent 100%
-    );
-    mask-image: radial-gradient(
-      ellipse 80% 65% at 50% 0%,
-      #000 35%,
-      transparent 100%
-    );
+@layer components {
+  .btn-primary {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full bg-brand-500 px-7 text-sm font-semibold text-white shadow-[0_12px_28px_-12px_rgba(0,170,255,0.85)] transition hover:bg-brand-600;
   }
 
-  .text-balance {
-    text-wrap: balance;
+  .btn-outline {
+    @apply inline-flex h-12 items-center justify-center gap-2 rounded-full border border-slate-200 bg-white px-7 text-sm font-semibold text-ink transition hover:border-brand-300 hover:text-brand-600;
+  }
+
+  .eyebrow {
+    @apply flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.18em] text-brand-600;
   }
 }

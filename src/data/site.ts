@@ -1,30 +1,58 @@
-/**
- * Dados centrais do site.
- * Tudo que é "conteúdo de marca" fica aqui para facilitar a troca.
- */
+export type NavItem = { label: string; href: string; hasChildren?: boolean };
+export type CategoryItem = { label: string; icon: string };
+export type TrustItem = { icon: string; title: string; text: string };
+
 export const site = {
-  brand: "MEPI",
-  tagline: "Site institucional",
+  brand: "mepriv",
+  tagline: "Seu mundo exclusivo começa aqui.",
   description:
-    "O novo site do MEPI está em desenvolvimento. Em breve você encontrará aqui quem somos, o que fazemos e como falar com a gente.",
-
-  contact: {
-    email: "",
-    phone: "",
-    whatsapp: "",
-    address: "",
-  },
-
-  social: {
-    instagram: "",
-    linkedin: "",
-    youtube: "",
-  },
+    "Descubra criadores incríveis e tenha acesso a conteúdos privados, do jeito que você gosta.",
 
   nav: [
     { label: "Início", href: "/" },
-    { label: "Sobre", href: "/sobre" },
-    { label: "Serviços", href: "/servicos" },
-    { label: "Contato", href: "/contato" },
+    { label: "Criadores", href: "/" },
+    { label: "Categorias", href: "/", hasChildren: true },
+    { label: "Sobre", href: "/" },
+  ] as NavItem[],
+
+  categories: [
+    { label: "Todas", icon: "grid" },
+    { label: "Lingerie", icon: "lingerie" },
+    { label: "Nude", icon: "flame" },
+    { label: "Fitness", icon: "dumbbell" },
+    { label: "Cosplay", icon: "mask" },
+    { label: "Adulto", icon: "heart" },
+    { label: "Sensual", icon: "lips" },
+    { label: "Lifestyle", icon: "camera" },
+  ] as CategoryItem[],
+
+  trust: [
+    {
+      icon: "privacidade",
+      title: "Privacidade garantida",
+      text: "Seus dados sempre protegidos.",
+    },
+    {
+      icon: "acesso",
+      title: "Acesso instantâneo",
+      text: "Assine e aproveite na hora.",
+    },
+    {
+      icon: "pagamento",
+      title: "Pagamentos seguros",
+      text: "Diversas formas de pagamento.",
+    },
+    {
+      icon: "suporte",
+      title: "Suporte dedicado",
+      text: "Estamos aqui para ajudar.",
+    },
+  ] as TrustItem[],
+
+  footerLinks: [
+    { label: "Termos de uso", href: "/" },
+    { label: "Privacidade", href: "/" },
+    { label: "Ajuda", href: "/" },
+    { label: "Contato", href: "/" },
   ],
-} as const;
+};
