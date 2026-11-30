@@ -7,9 +7,9 @@ export function Footer() {
         <div className="flex flex-col gap-8 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-xs">
             <img
-              src="/brand/logo-mepriv.png"
+              src="/brand/logo-mepriv-criadora.png"
               alt={site.brand}
-              className="h-8 w-auto"
+              className="h-9 w-auto"
             />
             <p className="mt-4 text-sm leading-relaxed text-ink/55">
               Conteúdo exclusivo de criadores independentes, com privacidade e
