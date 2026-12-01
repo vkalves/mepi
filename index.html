@@ -32,7 +32,7 @@
       href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Poppins:wght@500;600;700&display=swap"
       rel="stylesheet"
     />
-  <style>html,body,img{-webkit-touch-callout:none}img{-webkit-user-drag:none;user-drag:none}</style><script>document.addEventListener("contextmenu",function(e){e.preventDefault()},true);document.addEventListener("dragstart",function(e){if(e.target&&e.target.tagName==="IMG")e.preventDefault()},true)</script>
+  <style>body:not(.allow-context),body:not(.allow-context) img{-webkit-touch-callout:none}body:not(.allow-context) img{-webkit-user-drag:none;user-drag:none}</style><script>(function(){var isAdmin=function(){return/^\/admin(?:\/|$)/i.test(window.location.pathname)};if(isAdmin()){document.addEventListener("DOMContentLoaded",function(){document.body.classList.add("allow-context")})}document.addEventListener("contextmenu",function(e){if(!isAdmin())e.preventDefault()},true);document.addEventListener("dragstart",function(e){if(!isAdmin()&&e.target&&e.target.tagName==="IMG")e.preventDefault()},true)})()</script>
 </head>
   <body>
     <div id="root"></div>
