@@ -207,6 +207,10 @@ export async function fetchAdminSession(): Promise<{
       };
     }
 
+    try {
+      localStorage.removeItem(FALLBACK_SESSION_KEY);
+    } catch {}
+
     return {
       mode: activeMode,
       user: data.user,
