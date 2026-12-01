@@ -12,24 +12,4 @@ export interface AdminUser {
   lastLoginAt: string | null;
 }
 
-export type PeriodKey = "7d" | "30d" | "90d" | "year";
-export type PlatformKey = "all" | "onlyfans" | "privacy" | "telegram";
-export type DashboardViewKey =
-  | "overview"
-  | "platforms"
-  | "creators"
-  | "reports"
-  | "goals"
-  | "tracking"
-  | "approvals";
-
-export interface RevenueSummary {
-  gross: number;
-  net: number;
-  subscriptions: number;
-  ticket: number;
-  trend: number;
-  values: number[];
-  labels: string[];
-  platformLabel: string;
-}
+export type AdminViewKey = "overview" | "pages" | "tracking" | "approvals";

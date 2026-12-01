@@ -25,7 +25,6 @@ interface FallbackUserRow extends AdminUser {
 
 interface FallbackStore {
   users: FallbackUserRow[];
-  goal: number;
 }
 
 let activeMode: StorageMode = "local_file";
@@ -138,24 +137,17 @@ function readFallbackStore(): FallbackStore {
           }
         }
       }
-      return {
-        users,
-        goal: Number(parsed.goal) >= 50000 ? Number(parsed.goal) : 260000,
-      };
+      return { users };
     }
-  } catch {
-    // Ignore storage read errors
-  }
+  } catch {}
 
-  return { users: [seedAdmin], goal: 260000 };
+  return { users: [seedAdmin] };
 }
 
 function writeFallbackStore(store: FallbackStore): void {
   try {
     localStorage.setItem(FALLBACK_STORE_KEY, JSON.stringify(store));
-  } catch {
-    // Ignore storage write errors
-  }
+  } catch {}
 }
 
 function readFallbackSessionUser(store: FallbackStore): FallbackUserRow | null {
@@ -197,13 +189,11 @@ async function requestApi<T>(path: string, init?: RequestInit): Promise<T> {
 export async function fetchAdminSession(): Promise<{
   mode: StorageMode;
   user: AdminUser | null;
-  goal: number;
 }> {
   try {
     const data = await requestApi<{
       mode: StorageMode;
       user: AdminUser | null;
-      goal?: number;
     }>("/api/admin/session");
 
     activeMode = data.mode || "local_file";
@@ -214,14 +204,12 @@ export async function fetchAdminSession(): Promise<{
       return {
         mode: "browser_fallback",
         user: user ? stripHash(user) : null,
-        goal: store.goal,
       };
     }
 
     return {
       mode: activeMode,
       user: data.user,
-      goal: data.goal && data.goal >= 50000 ? data.goal : 260000,
     };
   } catch {
     activeMode = "browser_fallback";
@@ -230,7 +218,6 @@ export async function fetchAdminSession(): Promise<{
     return {
       mode: "browser_fallback",
       user: user ? stripHash(user) : null,
-      goal: store.goal,
     };
   }
 }
@@ -238,7 +225,7 @@ export async function fetchAdminSession(): Promise<{
 export async function loginAdmin(
   identifier: string,
   password: string
-): Promise<{ user: AdminUser; goal: number; mode: StorageMode }> {
+): Promise<{ user: AdminUser; mode: StorageMode }> {
   const normalized = identifier.trim().toLowerCase();
   if (!normalized || !password) {
     throw new AdminAuthError("Informe seu usuário e sua senha.", "MISSING_FIELDS");
@@ -247,7 +234,6 @@ export async function loginAdmin(
   if (activeMode !== "browser_fallback") {
     const data = await requestApi<{
       user: AdminUser;
-      goal: number;
       mode: StorageMode;
     }>("/api/admin/login", {
       method: "POST",
@@ -280,7 +266,7 @@ export async function loginAdmin(
   try {
     localStorage.setItem(FALLBACK_SESSION_KEY, found.id);
   } catch {}
-  return { user: stripHash(found), goal: store.goal, mode: "browser_fallback" };
+  return { user: stripHash(found), mode: "browser_fallback" };
 }
 
 export async function registerAdminAccount(
@@ -444,27 +430,4 @@ export async function deleteAdminUser(userId: string): Promise<void> {
   }
   store.users = store.users.filter((u) => u.id !== userId);
   writeFallbackStore(store);
-}
-
-export async function saveMonthlyGoal(amount: number): Promise<number> {
-  const parsed = Math.round(Number(amount));
-  if (!Number.isFinite(parsed) || parsed < 50000) {
-    throw new AdminAuthError(
-      "A meta mensal precisa ser de pelo menos R$ 50.000.",
-      "INVALID_GOAL"
-    );
-  }
-
-  if (activeMode !== "browser_fallback") {
-    const data = await requestApi<{ goal: number }>("/api/admin/goal", {
-      method: "POST",
-      body: JSON.stringify({ amount: parsed }),
-    });
-    return data.goal;
-  }
-
-  const store = readFallbackStore();
-  store.goal = parsed;
-  writeFallbackStore(store);
-  return parsed;
 }

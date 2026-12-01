@@ -1,4 +1,4 @@
--- mepriv Admin Panel schema for Supabase
+-- mepriv Links Admin Panel schema for Supabase
 -- Execute this file once in the Supabase SQL Editor.
 
 create extension if not exists pgcrypto with schema extensions;
@@ -27,19 +27,11 @@ create table if not exists public.admin_sessions (
 create index if not exists admin_sessions_user_id_idx
   on public.admin_sessions (user_id);
 
-create table if not exists public.admin_settings (
-  key text primary key,
-  value jsonb not null,
-  updated_at timestamptz not null default now()
-);
-
 alter table public.admin_users enable row level security;
 alter table public.admin_sessions enable row level security;
-alter table public.admin_settings enable row level security;
 
 revoke all on table public.admin_users from public, anon, authenticated;
 revoke all on table public.admin_sessions from public, anon, authenticated;
-revoke all on table public.admin_settings from public, anon, authenticated;
 
 -- Seed principal admin account (salted iterative hash; automatically upgraded to bcrypt on first login)
 insert into public.admin_users (username, password_hash, role, status, approved_at)
@@ -54,10 +46,6 @@ on conflict (username) do update
   set role = 'super_admin',
       status = 'approved',
       approved_at = coalesce(public.admin_users.approved_at, now());
-
-insert into public.admin_settings (key, value)
-values ('monthly_goal', '260000'::jsonb)
-on conflict (key) do nothing;
 
 create or replace function public.verify_admin_password(p_password text, p_stored text)
 returns boolean
@@ -149,7 +137,6 @@ declare
   v_user public.admin_users%rowtype;
   v_token text;
   v_token_hash text;
-  v_goal integer;
 begin
   select * into v_user
   from public.admin_users
@@ -196,14 +183,9 @@ begin
   where id = v_user.id
   returning * into v_user;
 
-  select coalesce((value #>> '{}')::integer, 260000) into v_goal
-  from public.admin_settings
-  where key = 'monthly_goal';
-
   return jsonb_build_object(
     'ok', true,
     'token', v_token,
-    'goal', coalesce(v_goal, 260000),
     'user', jsonb_build_object(
       'id', v_user.id,
       'username', v_user.username,
@@ -226,7 +208,6 @@ as $$
 declare
   v_token_hash text;
   v_user public.admin_users%rowtype;
-  v_goal integer;
 begin
   if coalesce(btrim(p_token), '') = '' then
     return jsonb_build_object('user', null);
@@ -246,12 +227,7 @@ begin
     return jsonb_build_object('user', null);
   end if;
 
-  select coalesce((value #>> '{}')::integer, 260000) into v_goal
-  from public.admin_settings
-  where key = 'monthly_goal';
-
   return jsonb_build_object(
-    'goal', coalesce(v_goal, 260000),
     'user', jsonb_build_object(
       'id', v_user.id,
       'username', v_user.username,
@@ -436,44 +412,6 @@ begin
 end;
 $$;
 
-create or replace function public.admin_set_goal(p_token text, p_amount integer)
-returns jsonb
-language plpgsql
-security definer
-set search_path = public, extensions
-as $$
-declare
-  v_token_hash text;
-  v_caller public.admin_users%rowtype;
-begin
-  if p_amount is null or p_amount < 50000 then
-    return jsonb_build_object('ok', false, 'code', 'INVALID_GOAL', 'error', 'A meta mensal precisa ser de pelo menos R$ 50.000.');
-  end if;
-
-  v_token_hash := encode(digest(convert_to(coalesce(btrim(p_token), ''), 'UTF8'), 'sha256'), 'hex');
-
-  select u.* into v_caller
-  from public.admin_sessions s
-  join public.admin_users u on u.id = s.user_id
-  where s.token_hash = v_token_hash
-    and s.expires_at > now()
-    and u.status = 'approved'
-  limit 1;
-
-  if not found then
-    return jsonb_build_object('ok', false, 'code', 'UNAUTHORIZED', 'error', 'Sua sessão expirou. Entre novamente.');
-  end if;
-
-  insert into public.admin_settings (key, value, updated_at)
-  values ('monthly_goal', to_jsonb(p_amount), now())
-  on conflict (key) do update
-    set value = excluded.value,
-        updated_at = now();
-
-  return jsonb_build_object('ok', true, 'goal', p_amount);
-end;
-$$;
-
 revoke all on function public.admin_register(text, text) from public;
 revoke all on function public.admin_login(text, text) from public;
 revoke all on function public.admin_get_session(text) from public;
@@ -481,7 +419,6 @@ revoke all on function public.admin_logout(text) from public;
 revoke all on function public.admin_list_users(text) from public;
 revoke all on function public.admin_set_user_status(text, uuid, text) from public;
 revoke all on function public.admin_delete_user(text, uuid) from public;
-revoke all on function public.admin_set_goal(text, integer) from public;
 
 grant execute on function public.admin_register(text, text) to anon, authenticated, service_role;
 grant execute on function public.admin_login(text, text) to anon, authenticated, service_role;
@@ -490,4 +427,3 @@ grant execute on function public.admin_logout(text) to anon, authenticated, serv
 grant execute on function public.admin_list_users(text) to anon, authenticated, service_role;
 grant execute on function public.admin_set_user_status(text, uuid, text) to anon, authenticated, service_role;
 grant execute on function public.admin_delete_user(text, uuid) to anon, authenticated, service_role;
-grant execute on function public.admin_set_goal(text, integer) to anon, authenticated, service_role;

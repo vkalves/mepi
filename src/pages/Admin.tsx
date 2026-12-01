@@ -7,13 +7,12 @@ import type { AdminUser, StorageMode } from "../admin/types";
 export default function Admin() {
   const [loading, setLoading] = useState(true);
   const [user, setUser] = useState<AdminUser | null>(null);
-  const [goal, setGoal] = useState<number>(260000);
   const [storageMode, setStorageMode] = useState<StorageMode>("local_file");
 
   useEffect(() => {
     document.title = user
-      ? "Painel Admin — mepriv"
-      : "Acesso Administrativo — mepriv";
+      ? "Seu espaço — mepriv"
+      : "Entrar — mepriv";
   }, [user]);
 
   useEffect(() => {
@@ -22,7 +21,6 @@ export default function Admin() {
       .then((session) => {
         if (!active) return;
         setUser(session.user);
-        setGoal(session.goal);
         setStorageMode(session.mode);
       })
       .finally(() => {
@@ -35,7 +33,7 @@ export default function Admin() {
 
   if (loading) {
     return (
-      <div className="grid min-h-screen place-items-center bg-[#F5F8FC] px-6 text-ink">
+      <div className="grid min-h-screen place-items-center bg-[#F7FAFE] px-6 text-ink">
         <div className="flex flex-col items-center gap-3.5 text-center">
           <img
             src="/brand/logo-mepriv.png"
@@ -46,7 +44,7 @@ export default function Admin() {
             <div className="h-full w-1/2 animate-pulse rounded-full bg-brand-500" />
           </div>
           <p className="text-xs font-medium text-ink/55">
-            Carregando painel administrativo…
+            Carregando seu espaço…
           </p>
         </div>
       </div>
@@ -58,7 +56,6 @@ export default function Admin() {
       <AdminAuthView
         onAuthenticated={(payload) => {
           setUser(payload.user);
-          setGoal(payload.goal);
           setStorageMode(payload.mode);
         }}
       />
@@ -68,7 +65,6 @@ export default function Admin() {
   return (
     <AdminDashboardView
       user={user}
-      initialGoal={goal}
       storageMode={storageMode}
       onLoggedOut={() => setUser(null)}
     />
