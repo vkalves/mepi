@@ -158,7 +158,7 @@ begin
       'ok', false,
       'code', 'PENDING_APPROVAL',
       'username', v_user.username,
-      'error', 'Sua conta ainda aguarda liberação do administrador principal (valdickalves19@gmail.com).'
+      'error', 'Sua conta ainda aguarda aprovação para acessar o painel.'
     );
   end if;
 

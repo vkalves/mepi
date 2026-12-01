@@ -250,7 +250,7 @@ export async function loginAdmin(
   }
   if (found.status === "pending") {
     throw new AdminAuthError(
-      "Sua conta ainda aguarda liberação do administrador principal (valdickalves19@gmail.com).",
+      "Sua conta ainda aguarda aprovação para acessar o painel.",
       "PENDING_APPROVAL",
       found.username
     );

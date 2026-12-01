@@ -248,12 +248,11 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
                   >
                     <div className="flex items-center gap-2 font-semibold text-amber-900">
                       <span className="inline-block h-2 w-2 rounded-full bg-amber-500" />
-                      Aguardando aprovação do administrador
+                      Aguardando aprovação
                     </div>
                     <p className="mt-1.5 text-xs leading-relaxed text-amber-900/85">
-                      A conta <strong>{pendingAccountName}</strong> já foi criada, mas a
-                      liberação de acesso depende da aprovação do admin principal (
-                      <strong>valdickalves19@gmail.com</strong>).
+                      A conta <strong>{pendingAccountName}</strong> foi criada e está
+                      aguardando aprovação para liberar o acesso ao painel.
                     </p>
                   </div>
                 )}
@@ -368,14 +367,12 @@ export function AdminAuthView({ onAuthenticated }: AdminAuthViewProps) {
 
                 <p className="mt-2 text-sm leading-relaxed text-ink/65">
                   O usuário <strong className="text-ink">{registeredUsername}</strong> foi
-                  cadastrado sem necessidade de confirmação por Gmail.
+                  cadastrado com sucesso.
                 </p>
 
                 <div className="mt-4 rounded-2xl border border-slate-100 bg-mist/60 p-4 text-left text-xs leading-relaxed text-ink/70">
-                  Para liberar seu espaço, o administrador principal (
-                  <strong className="text-ink">valdickalves19@gmail.com</strong>) precisa
-                  aprovar seu cadastro. Assim que aprovado, você já poderá entrar com seu
-                  usuário e senha.
+                  Seu cadastro está <strong>aguardando aprovação</strong>. Assim que o
+                  acesso for liberado, você já poderá entrar com seu usuário e senha.
                 </div>
 
                 <button
