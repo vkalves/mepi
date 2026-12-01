@@ -3,10 +3,13 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/api/admin/:action", "destination": "/api/admin?action=:action" },
     { "source": "/biancay", "destination": "/biancay/index.html" },
     { "source": "/biancay/", "destination": "/biancay/index.html" },
     { "source": "/biancarossi", "destination": "/biancarossi/index.html" },
     { "source": "/biancarossi/", "destination": "/biancarossi/index.html" },
-    { "source": "/(.*)", "destination": "/index.html" }
+    { "source": "/admin", "destination": "/index.html" },
+    { "source": "/admin/(.*)", "destination": "/index.html" },
+    { "source": "/((?!api/).*)", "destination": "/index.html" }
   ]
 }
