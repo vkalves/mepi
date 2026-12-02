@@ -56,7 +56,8 @@ O instalador e o passo a passo completo estão em
 
 1. Crie uma instância Ubuntu 24.04 (`t3.micro`), libere as portas 22/80/443 e
    associe um IP elástico.
-2. Rode o instalador de uma linha mostrado no guia.
+2. Rode o instalador de uma linha mostrado no guia. Ele pergunta a senha do
+   `/admin` (aperte Enter para gerar uma).
 3. Copie os valores de `/opt/mepriv/vercel-env.txt` para a Vercel e faça
    Redeploy.
 

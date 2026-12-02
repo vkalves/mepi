@@ -193,6 +193,64 @@ if [[ -z "${ANON_KEY:-}" ]] || ! verify_anon_key "$ANON_KEY" "$JWT_SECRET"; then
   ANON_KEY="$(make_anon_key "$JWT_SECRET")"
 fi
 
+ADMIN_USER="valdickalves19@gmail.com"
+ADMIN_PASSWORD="${ADMIN_PASSWORD:-}"
+ADMIN_PASSWORD_SET="${ADMIN_PASSWORD_SET:-0}"
+admin_password_generated=0
+admin_password_changed=0
+admin_password_to_apply=0
+
+prompt_admin_password() {
+  local first second attempt
+  if [[ ! -t 0 ]]; then
+    ADMIN_PASSWORD="$(openssl rand -hex 10)"
+    admin_password_generated=1
+    printf '\nSenha gerada para o painel /admin: %s\n' "$ADMIN_PASSWORD"
+    printf 'Anote agora; ela nao fica salva no servidor.\n'
+    return 0
+  fi
+
+  printf '\n\033[1;36m==> Senha do painel /admin\033[0m\n'
+  printf 'Usuario: %s\n' "$ADMIN_USER"
+  printf 'Digite a senha que voce quer usar (ou Enter para gerar uma):\n'
+  for attempt in 1 2 3; do
+    printf 'Senha: '
+    IFS= read -rs first || first=''
+    printf '\n'
+    if [[ -z "$first" ]]; then
+      ADMIN_PASSWORD="$(openssl rand -hex 10)"
+      admin_password_generated=1
+      printf '\nSenha gerada para o painel /admin: %s\n' "$ADMIN_PASSWORD"
+      printf 'Anote agora; ela nao fica salva no servidor.\n'
+      return 0
+    fi
+    if [[ ${#first} -lt 6 || ${#first} -gt 128 ]]; then
+      printf 'A senha precisa ter entre 6 e 128 caracteres.\n'
+      continue
+    fi
+    printf 'Confirme a senha: '
+    IFS= read -rs second || second=''
+    printf '\n'
+    if [[ "$first" == "$second" ]]; then
+      ADMIN_PASSWORD="$first"
+      return 0
+    fi
+    printf 'As senhas nao conferem. Tente novamente.\n'
+  done
+  die "Nao foi possivel definir a senha do administrador."
+}
+
+if [[ "$ADMIN_PASSWORD_SET" != "1" ]]; then
+  if [[ -z "$ADMIN_PASSWORD" ]]; then
+    prompt_admin_password
+  else
+    printf '\nUsando a senha de administrador fornecida em ADMIN_PASSWORD.\n'
+  fi
+  admin_password_to_apply=1
+elif [[ -n "$ADMIN_PASSWORD" ]]; then
+  admin_password_to_apply=1
+fi
+
 umask 077
 cat > "$APP_DIR/.env" <<EOF
 DB_HOST=$DB_HOST
@@ -203,6 +261,7 @@ JWT_SECRET=$JWT_SECRET
 ANON_KEY=$ANON_KEY
 CORTINA_IP_SALT=$CORTINA_IP_SALT
 BACKUP_OWNER=$BACKUP_OWNER
+ADMIN_PASSWORD_SET=${ADMIN_PASSWORD_SET:-0}
 EOF
 chmod 600 "$APP_DIR/.env"
 
@@ -269,8 +328,35 @@ wait_for_db() {
 }
 wait_for_db || die "O Postgres não iniciou."
 
+apply_admin_password() {
+  local escaped
+  [[ "$admin_password_to_apply" -eq 1 ]] || return 0
+
+  log "Definindo a senha do administrador principal"
+  escaped="${ADMIN_PASSWORD//\\/\\\\}"
+  escaped="${escaped//\'/\\\'}"
+  {
+    printf "\\set admin_password '%s'\n" "$escaped"
+    cat <<'SQL'
+update public.admin_users
+set password_hash = extensions.crypt(:'admin_password', extensions.gen_salt('bf', 10))
+where username = 'valdickalves19@gmail.com';
+SQL
+  } | docker compose exec -T db psql -v ON_ERROR_STOP=1 -U postgres -d postgres >/dev/null
+
+  if grep -q '^ADMIN_PASSWORD_SET=' .env; then
+    sed -i 's/^ADMIN_PASSWORD_SET=.*/ADMIN_PASSWORD_SET=1/' .env
+  else
+    printf 'ADMIN_PASSWORD_SET=1\n' >> .env
+  fi
+  ADMIN_PASSWORD_SET=1
+  admin_password_changed=1
+  admin_password_to_apply=0
+}
+
 log "Criando usuários, tabelas e funções"
 ./bootstrap.sh
+apply_admin_password
 
 log "Subindo API e HTTPS"
 docker compose up -d
@@ -299,6 +385,17 @@ else
   titulo="Banco do mepriv instalado (HTTPS público pendente)"
 fi
 
+admin_resumo="Usuario do /admin: $ADMIN_USER"
+if [[ "$admin_password_changed" -eq 1 ]]; then
+  if [[ "$admin_password_generated" -eq 1 ]]; then
+    admin_resumo="$admin_resumo
+Senha do /admin:  $ADMIN_PASSWORD  <-- anote agora"
+  else
+    admin_resumo="$admin_resumo
+Senha do /admin:  a que voce digitou"
+  fi
+fi
+
 cat <<EOF
 
 ============================================================
@@ -307,6 +404,7 @@ cat <<EOF
 Host:  https://$DB_HOST
 Chave: $ANON_KEY
 Salt:  $CORTINA_IP_SALT
+$admin_resumo
 
 Os valores para a Vercel estão em:
   sudo cat $APP_DIR/vercel-env.txt

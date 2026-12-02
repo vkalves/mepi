@@ -16,7 +16,8 @@ O que roda na instância:
 
 1. Crie uma instância **Ubuntu 24.04**, tipo `t3.micro`, com IP elástico.
 2. Libere no security group as portas **22** (seu IP), **80** e **443**.
-3. Entre por SSH e rode **uma linha**:
+3. Entre por SSH e rode **uma linha** (o instalador pergunta a senha do
+   `/admin`; aperte Enter para gerar uma):
 
 ```bash
 curl -fsSL https://raw.githubusercontent.com/vkalves/mepi/main/deploy/aws/install.sh -o /tmp/mepriv-install.sh && sudo bash /tmp/mepriv-install.sh
@@ -24,10 +25,11 @@ curl -fsSL https://raw.githubusercontent.com/vkalves/mepi/main/deploy/aws/instal
 
 4. Copie os 3 valores de `/opt/mepriv/vercel-env.txt` (use `sudo cat`) para a
    Vercel e faça **Redeploy**.
-5. Teste `/admin`, `/cortina` e um link `/g/...`.
+5. Teste `/admin` com a senha definida no instalador, `/cortina` e um link
+   `/g/...`.
 
 O instalador leva de 5 a 10 minutos e é seguro rodar de novo: ele preserva os
-segredos e os dados existentes.
+segredos, os dados e a senha do administrador.
 
 ---
 
@@ -96,15 +98,22 @@ https://db.IP_ELASTICO.sslip.io
 O `sslip.io` é um DNS público que resolve `db.203.0.113.10.sslip.io` para
 `203.0.113.10`. Não precisa criar conta nem configurar DNS.
 
-No fim, o instalador mostra:
+No fim da primeira instalação, o instalador mostra:
 
 ```text
 Host:  https://db.IP.sslip.io
 Chave: eyJ...
 Salt:  ...
+Usuario do /admin: valdickalves19@gmail.com
+Senha do /admin:  ...
 ```
 
 e grava tudo em `/opt/mepriv/vercel-env.txt`.
+
+Logo no começo ele pergunta a senha do administrador principal. Digite a que
+você quer usar ou aperte **Enter** para gerar uma senha aleatória. Se gerar, ela
+aparece na hora e no resumo final — anote, porque não fica salva no servidor.
+Rodar o instalador de novo **não** altera essa senha.
 
 Se o HTTPS público ainda não responder na primeira execução, espere um ou dois
 minutos e rode:
@@ -146,14 +155,16 @@ errado, basta voltar essas variáveis e fazer outro Redeploy.
 Com o Redeploy concluído:
 
 1. Abra `https://www.mepriv.com/admin` e entre com o usuário
-   `valdickalves19@gmail.com` e a senha atual. O instalador já cria essa conta
-   como administrador principal.
+   `valdickalves19@gmail.com` e a senha que você definiu no instalador (ou a
+   senha gerada que apareceu no final). Essa conta já é criada como
+   administradora principal.
 2. Abra `https://www.mepriv.com/cortina`, crie um link de teste.
 3. Abra o link `/g/...` e confirme o redirecionamento.
 4. Confira também `/`, `/biancay` e `/biancarossi`.
 
-Se a senha do administrador principal tiver sido alterada no Supabase depois
-do cadastro inicial, redefina no banco novo:
+### Esqueci a senha do administrador
+
+Redefina no banco novo (troque `NOVA_SENHA`):
 
 ```bash
 cd /opt/mepriv
@@ -230,8 +241,9 @@ as imagens Docker, rode a mesma linha do instalador novamente:
 curl -fsSL https://raw.githubusercontent.com/vkalves/mepi/main/deploy/aws/install.sh -o /tmp/mepriv-install.sh && sudo bash /tmp/mepriv-install.sh
 ```
 
-Ele baixa a versão atual da branch `main`, preserva `.env` e dados, reaplica
-`schema.sql` e `cortina.sql` (que são idempotentes) e reinicia os containers.
+Ele baixa a versão atual da branch `main`, preserva `.env`, os dados e a senha
+do `/admin`, reaplica `schema.sql` e `cortina.sql` (que são idempotentes) e
+reinicia os containers.
 
 ## Logs e diagnóstico
 
