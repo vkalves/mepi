@@ -36,7 +36,48 @@ O painel administrativo fica disponível em `/admin` (`https://mepriv.com/admin`
 ### Configuração do Supabase na Vercel
 
 1. No projeto Supabase, abra o **SQL Editor** e execute o arquivo `supabase/schema.sql`.
-2. Nas variáveis de ambiente do projeto na Vercel, adicione:
+2. Para ativar o Cortina, execute também `supabase/cortina.sql` no mesmo projeto.
+3. Nas variáveis de ambiente do projeto na Vercel, adicione:
    - `SUPABASE_URL`
    - `SUPABASE_PUBLISHABLE_KEY` (ou `SUPABASE_ANON_KEY`)
-3. Faça um novo deploy para ativar a sincronização de contas e aprovações em produção.
+   - `CORTINA_IP_SALT` (string aleatória longa; usada para o hash do IP)
+   - `CORTINA_TIMEZONE` (opcional, padrão `America/Sao_Paulo`)
+   - `PUBLIC_BASE_URL` (opcional; em produção use `https://www.mepriv.com`)
+4. Faça um novo deploy para ativar a sincronização de contas e aprovações em produção.
+
+## Cortina (encurtador em mepriv.com)
+
+O Cortina roda no mesmo projeto Vercel e no mesmo Supabase do painel:
+
+- `https://www.mepriv.com/g/:slug` — link curto com redirect 302, pixel ou deep link;
+- `https://www.mepriv.com/cortina` — painel de links, rotas e estatísticas.
+
+### Ativação
+
+1. Execute `supabase/cortina.sql` no SQL Editor do mesmo projeto Supabase.
+2. Na Vercel, configure `CORTINA_IP_SALT` e, se quiser, `CORTINA_TIMEZONE` e
+   `PUBLIC_BASE_URL=https://www.mepriv.com`.
+3. Faça o deploy e abra `/cortina`. O login é o mesmo do painel `/admin`
+   (cookie `mepriv_admin_session`); não há senha separada.
+
+### Como funciona
+
+- O visitante abre `/g/:slug`; a função lê país (`x-vercel-ip-country`),
+  dispositivo e user agent.
+- A função chama `cortina_resolve` no Supabase, que escolhe a rota, registra o
+  clique e devolve o destino.
+- O servidor responde `302 Location: <destino>`; o destino não aparece no HTML.
+- Crawlers recebem a URL de decoy quando o link tem decoy configurado.
+- O painel usa apenas RPCs `cortina_admin_*`; as tabelas não são expostas ao
+  cliente e o token da sessão admin é validado em cada operação.
+
+### Observações
+
+- Se você já tiver aplicado a versão antiga do Cortina (repo `mer`) nesse mesmo
+  Supabase, remova as tabelas `cortina_clicks`, `cortina_targets` e
+  `cortina_links` antes de executar `supabase/cortina.sql`, pois esta versão usa
+  `admin_users` em vez de `auth.users`.
+- Cliques de bots são registrados separadamente e não entram nos totais humanos.
+- `PUBLIC_BASE_URL` deve apontar para o host canônico (`https://www.mepriv.com`)
+  para os links copiados saírem sem um redirecionamento extra.
+
