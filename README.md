@@ -45,16 +45,36 @@ O painel administrativo fica disponível em `/admin` (`https://mepriv.com/admin`
    - `PUBLIC_BASE_URL` (opcional; em produção use `https://www.mepriv.com`)
 4. Faça um novo deploy para ativar a sincronização de contas e aprovações em produção.
 
+## Banco próprio na AWS (opcional)
+
+Se a cota do Supabase acabar, o projeto pode usar um Postgres próprio em uma
+instância Ubuntu na AWS. O site, o painel e os links continuam iguais; apenas
+`SUPABASE_URL` e `SUPABASE_PUBLISHABLE_KEY` apontam para o novo banco.
+
+O instalador e o passo a passo completo estão em
+[`deploy/aws/README.md`](deploy/aws/README.md). Resumo:
+
+1. Crie uma instância Ubuntu 24.04 (`t3.micro`), libere as portas 22/80/443 e
+   associe um IP elástico.
+2. Rode o instalador de uma linha mostrado no guia.
+3. Copie os valores de `/opt/mepriv/vercel-env.txt` para a Vercel e faça
+   Redeploy.
+
+O link público do Instagram continua sendo
+`https://www.mepriv.com/g/SEU-LINK`.
+
 ## Cortina (encurtador em mepriv.com)
 
-O Cortina roda no mesmo projeto Vercel e no mesmo Supabase do painel:
+O Cortina roda no mesmo projeto Vercel e no mesmo banco do painel (Supabase ou
+AWS):
 
 - `https://www.mepriv.com/g/:slug` — link curto com redirect 302, pixel ou deep link;
 - `https://www.mepriv.com/cortina` — painel de links, rotas e estatísticas.
 
 ### Ativação
 
-1. Execute `supabase/cortina.sql` no SQL Editor do mesmo projeto Supabase.
+1. Execute `supabase/cortina.sql` no SQL Editor do mesmo projeto Supabase. No
+   banco próprio da AWS, o instalador já aplica esse arquivo.
 2. Na Vercel, configure `CORTINA_IP_SALT` e, se quiser, `CORTINA_TIMEZONE` e
    `PUBLIC_BASE_URL=https://www.mepriv.com`.
 3. Faça o deploy e abra `/cortina`. O login é o mesmo do painel `/admin`
@@ -64,7 +84,7 @@ O Cortina roda no mesmo projeto Vercel e no mesmo Supabase do painel:
 
 - O visitante abre `/g/:slug`; a função lê país (`x-vercel-ip-country`),
   dispositivo e user agent.
-- A função chama `cortina_resolve` no Supabase, que escolhe a rota, registra o
+- A função chama `cortina_resolve` no banco, que escolhe a rota, registra o
   clique e devolve o destino.
 - O servidor responde `302 Location: <destino>`; o destino não aparece no HTML.
 - Crawlers recebem a URL de decoy quando o link tem decoy configurado.

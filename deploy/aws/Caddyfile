@@ -1,0 +1,34 @@
+{
+	email {$ACME_EMAIL:admin@mepriv.com}
+	admin off
+}
+
+# Site público: o app chama /rest/v1/rpc/... e o Caddy remove /rest/v1
+# antes de entregar ao PostgREST, que serve /rpc/... na raiz.
+{$DB_HOST} {
+	encode zstd gzip
+
+	handle_path /rest/v1/* {
+		reverse_proxy postgrest:3000
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	respond "Not found" 404
+}
+
+# Apenas para o verify.sh local. O Docker publica esta porta somente em
+# 127.0.0.1, então ela não fica acessível pela internet.
+http://:8080 {
+	handle_path /rest/v1/* {
+		reverse_proxy postgrest:3000
+	}
+
+	handle /healthz {
+		respond "ok" 200
+	}
+
+	respond "Not found" 404
+}

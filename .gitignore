@@ -7,6 +7,10 @@ dist-ssr
 .env.*
 !.env.example
 
+deploy/aws/.env
+deploy/aws/vercel-env.txt
+deploy/aws/backups/
+
 .vercel
 
 .DS_Store
