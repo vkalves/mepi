@@ -6,19 +6,16 @@ export default async function handler(req, res) {
     return handleAdminApi(req);
   }
 
-  let stage = "start";
   try {
     const rawHost = req.headers?.["x-forwarded-host"] || req.headers?.host || "localhost";
     const host = String(rawHost).split(",")[0].trim();
     const rawProto = req.headers?.["x-forwarded-proto"] || "https";
     const proto = String(rawProto).split(",")[0].trim();
     const rawUrl = req.url || "/api/admin";
-    stage = "url";
     const fullUrl = /^https?:\/\//i.test(rawUrl)
       ? rawUrl
       : `${proto}://${host}${rawUrl.startsWith("/") ? "" : "/"}${rawUrl}`;
 
-    stage = "headers";
     const headers = new Headers();
     for (const [key, value] of Object.entries(req.headers || {})) {
       if (key.toLowerCase() === "content-length") continue;
@@ -29,7 +26,6 @@ export default async function handler(req, res) {
       }
     }
 
-    stage = "body";
     let body;
     const method = (req.method || "GET").toUpperCase();
     if (method !== "GET" && method !== "HEAD") {
@@ -50,16 +46,13 @@ export default async function handler(req, res) {
       }
     }
 
-    stage = "request";
     const webRequest = new Request(fullUrl, {
       method,
       headers,
       body,
     });
 
-    stage = "handle";
     const webResponse = await handleAdminApi(webRequest);
-    stage = "response";
     res.statusCode = webResponse.status;
 
     const setCookies =
@@ -80,27 +73,10 @@ export default async function handler(req, res) {
   } catch (err) {
     res.statusCode = 500;
     res.setHeader("Content-Type", "application/json; charset=utf-8");
-    const debug = req.headers?.["x-cortina-debug"] === "diag-cortina-20261202";
     res.end(
       JSON.stringify({
         error: "Falha ao processar solicitação na função serverless.",
         code: "HANDLER_ERROR",
-        ...(debug
-          ? {
-              debug: {
-                stage,
-                message: String(err?.message || err),
-                name: String(err?.name || ""),
-                bodyType: typeof req.body,
-                isBuffer: Buffer.isBuffer(req.body),
-                constructor: req.body?.constructor?.name || null,
-                keys:
-                  req.body && typeof req.body === "object"
-                    ? Object.keys(req.body).slice(0, 10)
-                    : null,
-              },
-            }
-          : {}),
       })
     );
   }
