@@ -13,7 +13,7 @@
     { "source": "/g/:slug", "destination": "/api/g/:slug" },
     { "source": "/cortina", "destination": "/cortina/index.html" },
     { "source": "/cortina/", "destination": "/cortina/index.html" },
-    { "source": "/:slug", "destination": "/api/g/:slug" },
+    { "source": "/:slug([A-Za-z0-9_-]{2,64})", "destination": "/api/g/:slug" },
     { "source": "/((?!api/).*)", "destination": "/index.html" }
   ],
   "headers": [
