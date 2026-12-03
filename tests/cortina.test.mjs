@@ -254,7 +254,7 @@ test('link creation validates and sends fields plus targets', async (t) => {
 
   assert.equal(response.status, 201);
   const data = await response.json();
-  assert.equal(data.short_url, 'https://mepriv.test/g/promo');
+  assert.equal(data.short_url, 'https://mepriv.test/promo');
   assert.equal(rpcBody.p_token, 'test-token');
   assert.equal(rpcBody.p_link_id, null);
   assert.equal(rpcBody.p_fields.slug, 'promo');
