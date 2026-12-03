@@ -97,6 +97,26 @@ test('public redirect chooses the visitor destination and hashes the IP', async 
   assert.ok(!JSON.stringify(calls[0].body).includes('203.0.113.10'));
 });
 
+test('root path resolves short links too', async (t) => {
+  setEnv();
+  t.after(restoreEnv);
+  const restore = mockFetch(async () => Response.json({
+    id: LINK_ID, slug: 'promo', title: 'Promo', mode: 'redirect',
+    url: 'https://t.me/example', fallback_url: '', decoy: false,
+    pixels: '', og_title: '', og_description: '', og_image: '',
+  }));
+  t.after(restore);
+
+  const response = await handleCortinaRequest(new Request('https://mepriv.test/promo', {
+    headers: {
+      'user-agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36',
+    },
+  }));
+
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), 'https://t.me/example');
+});
+
 test('crawlers receive the decoy and HEAD has no body', async (t) => {
   setEnv();
   t.after(restoreEnv);
