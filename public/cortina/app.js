@@ -282,14 +282,14 @@
         <section class="card">
           <div class="card-head"><h2>Top links</h2><a class="small" href="#/links">ver todos</a></div>
           ${top.length
-            ? `<table class="table compact"><thead><tr><th>Link</th><th class="right">Cliques</th></tr></thead><tbody>${top.map((link) => `<tr><td><a href="#/links/${esc(link.id)}">/g/${esc(link.slug)}</a> ${link.status ? '' : '<span class="badge off">pausado</span>'}</td><td class="right numeric">${fmt(link.clicks)}</td></tr>`).join('')}</tbody></table>`
+            ? `<table class="table compact"><thead><tr><th>Link</th><th class="right">Cliques</th></tr></thead><tbody>${top.map((link) => `<tr><td><a href="#/links/${esc(link.id)}">/${esc(link.slug)}</a> ${link.status ? '' : '<span class="badge off">pausado</span>'}</td><td class="right numeric">${fmt(link.clicks)}</td></tr>`).join('')}</tbody></table>`
             : '<p class="muted">Nenhum link ainda. <a href="#/links/new">Criar o primeiro</a>.</p>'}
         </section>
 
         <section class="card">
           <div class="card-head"><h2>Cliques recentes</h2></div>
           ${recent.length
-            ? `<table class="table compact"><thead><tr><th>Link</th><th>País</th><th>Quando</th></tr></thead><tbody>${recent.map((click) => `<tr><td>/g/${esc(click.slug)} ${click.is_bot ? '<span class="badge bot">bot</span>' : ''}</td><td>${esc(click.country || '—')}</td><td class="muted small">${esc(timeShort(click.created_at))}</td></tr>`).join('')}</tbody></table>`
+            ? `<table class="table compact"><thead><tr><th>Link</th><th>País</th><th>Quando</th></tr></thead><tbody>${recent.map((click) => `<tr><td>/${esc(click.slug)} ${click.is_bot ? '<span class="badge bot">bot</span>' : ''}</td><td>${esc(click.country || '—')}</td><td class="muted small">${esc(timeShort(click.created_at))}</td></tr>`).join('')}</tbody></table>`
             : '<p class="muted">Sem cliques registrados.</p>'}
         </section>
       </div>
@@ -343,12 +343,12 @@
     return `<table class="table">
       <thead><tr><th>Link</th><th>Destino</th><th>Modo</th><th class="right">Rotas</th><th class="right">Cliques</th><th>Status</th><th class="right">Ações</th></tr></thead>
       <tbody id="links-body">${links.map((link) => {
-        const shortUrl = `${baseUrl}/g/${link.slug}`;
+        const shortUrl = `${baseUrl}/${link.slug}`;
         const search = `${link.slug} ${link.title || ''} ${link.default_url || ''}`.toLowerCase();
         return `<tr data-search="${esc(search)}">
           <td>
             <div class="slug-cell">
-              <a class="slug" href="#/links/${esc(link.id)}">/g/${esc(link.slug)}</a>
+              <a class="slug" href="#/links/${esc(link.id)}">/${esc(link.slug)}</a>
               <button class="icon-btn" type="button" data-action="copy" data-copy="${esc(shortUrl)}" title="Copiar">copiar</button>
             </div>
             ${link.title ? `<span class="muted small">${esc(link.title)}</span>` : ''}
@@ -399,7 +399,7 @@
   }
 
   function linkFormHtml(link, targets, isEdit) {
-    const prefix = `${state.baseUrl}/g/`;
+    const prefix = `${state.baseUrl}/`;
     return `<form id="link-form" class="form">
       <section class="card">
         <div class="card-head"><h2>Identidade</h2></div>
@@ -580,14 +580,14 @@
     const data = await api(`/links/${id}/stats?days=30`);
     state.baseUrl = data.base_url || state.baseUrl;
     const link = data.link;
-    const shortUrl = `${data.base_url || state.baseUrl}/g/${link.slug}`;
+    const shortUrl = `${data.base_url || state.baseUrl}/${link.slug}`;
     const recent = Array.isArray(data.recent) ? data.recent : [];
 
     app.innerHTML = shell(`
       <div class="page-head">
         <div>
           <a class="muted small" href="#/links">← Links</a>
-          <h2 class="page-title">/g/${esc(link.slug)}</h2>
+          <h2 class="page-title">/${esc(link.slug)}</h2>
           <div class="muted small">${esc(modeLabel(link.mode))} · ${esc(link.default_url)}</div>
         </div>
         <div class="head-actions">
@@ -709,7 +709,7 @@
 
     if (action === 'delete-link') {
       const slug = target.dataset.slug || '';
-      if (!window.confirm(`Remover /g/${slug} e todos os cliques?`)) return;
+      if (!window.confirm(`Remover /${slug} e todos os cliques?`)) return;
       try {
         await api(`/links/${target.dataset.id}`, { method: 'DELETE' });
         toast('Link removido.');
