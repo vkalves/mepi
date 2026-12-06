@@ -3,9 +3,14 @@
   "main": "worker.mjs",
   "compatibility_date": "2025-04-01",
   "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
   "assets": {
     "directory": "./dist",
     "binding": "ASSETS",
     "run_worker_first": true
-  }
+  },
+  "routes": [
+    { "pattern": "mepriv.com/*", "zone_name": "mepriv.com" },
+    { "pattern": "www.mepriv.com/*", "zone_name": "mepriv.com" }
+  ]
 }
