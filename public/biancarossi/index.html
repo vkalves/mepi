@@ -83,13 +83,12 @@ html,body{background:#000}
 @media (prefers-reduced-motion:reduce){.br-card,.br-card *{transition:none!important}}
 
 /* Verified badge: intro animation (pop-in → check draws → soft glow pulse) */
-@keyframes vb-pop{0%{transform:scale(0) rotate(-60deg);opacity:0}60%{transform:scale(1.18) rotate(8deg);opacity:1}80%{transform:scale(.94) rotate(-2deg)}100%{transform:scale(1) rotate(0);opacity:1}}
-@keyframes vb-draw{to{stroke-dashoffset:0}}
-@keyframes vb-pulse{0%{transform:scale(.85);opacity:0}20%{opacity:.55}100%{transform:scale(1.85);opacity:0}}
-.verified-badge svg{transform-origin:50% 50%;animation:vb-pop .7s cubic-bezier(.22,1,.36,1) .35s both}
-.verified-badge .vb-check{stroke-dasharray:14;stroke-dashoffset:14;animation:vb-draw .38s ease-out .85s forwards}
-.verified-badge:after{content:"";position:absolute;inset:0;border-radius:50%;border:1.5px solid #4FC3FF;opacity:0;pointer-events:none;animation:vb-pulse .8s ease-out 1.05s both}
-@media (prefers-reduced-motion:reduce){.verified-badge svg,.verified-badge:after{animation:none}.verified-badge .vb-check{animation:none;stroke-dashoffset:0}}
+@keyframes vb-pop{0%{transform:scale(0) rotate(-65deg);opacity:0}58%{transform:scale(1.24) rotate(10deg);opacity:1}80%{transform:scale(.92) rotate(-3deg);opacity:1}100%{transform:scale(1) rotate(0);opacity:1}}
+@keyframes vb-draw{0%{stroke-dashoffset:14}100%{stroke-dashoffset:0}}
+@keyframes vb-pulse{0%{transform:scale(.85);opacity:0}20%{opacity:.65}100%{transform:scale(2.1);opacity:0}}
+.verified-badge svg{transform-origin:50% 50%;animation:vb-pop .75s cubic-bezier(.22,1,.36,1) .3s both!important;animation-duration:.75s!important}
+.verified-badge .vb-check{stroke-dasharray:14;stroke-dashoffset:14;animation:vb-draw .42s ease-out .85s both!important;animation-duration:.42s!important}
+.verified-badge:after{content:"";position:absolute;inset:0;border-radius:50%;border:1.8px solid #4FC3FF;opacity:0;pointer-events:none;animation:vb-pulse .9s ease-out 1.05s both!important;animation-duration:.9s!important}
 </style></head><body><!--$--><!--/$--><!--$--><!--/$--><!--$--><!--$--><main><!--$--><div class="notranslate"><div id="profileContainer" class="dark" data-glass="dark"><style id="profile-client-theme">:root {--customVerifiedColor1: blue;--customVerifiedColor2: blue;}
   html {
     overflow-y: scroll;
