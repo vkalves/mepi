@@ -5,7 +5,7 @@ const CORTINA_CSP =
   "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'";
 
 const SLUG_PATH_RE = /^\/([A-Za-z0-9_-]{2,64})$/;
-const RESERVED_PATHS = new Set(["admin", "cortina", "biancay", "biancarossi", "g", "api"]);
+const RESERVED_PATHS = new Set(["admin", "cortina", "biancay", "gianna", "g", "api"]);
 
 function syncEnvToProcess(env) {
   if (typeof process === "undefined" || !process.env) return;
@@ -70,8 +70,8 @@ export default {
       return fetchAsset(env, request, "/biancay/index.html");
     }
 
-    if (pathname === "/biancarossi" || pathname === "/biancarossi/") {
-      return fetchAsset(env, request, "/biancarossi/index.html");
+    if (pathname === "/gianna" || pathname === "/gianna/") {
+      return fetchAsset(env, request, "/gianna/index.html");
     }
 
     // 5. Cortina admin UI + security headers
