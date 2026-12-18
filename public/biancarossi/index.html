@@ -67,10 +67,14 @@ html,body{background:#000}
   mix-blend-mode:screen;
 }
 .listofalbum .br-card[data-brand="telegram"] .iconbox {
-  background:#2AABEE;
+  background:transparent;
+  box-shadow:none;
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
 }
 .listofalbum .br-card[data-brand="telegram"] .iconbox img {
   width:34px!important;height:34px!important;
+  border-radius:50%;
 }
 /* Text block: title */
 .listofalbum .singlealbum.br-card .albumtextbox{z-index:7;position:absolute;left:0;right:0;bottom:12px;width:100%;box-sizing:border-box;height:34px;padding:0 8px 0 52px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
