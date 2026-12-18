@@ -18,29 +18,29 @@
 @media (max-width:767px){
 html,body{background:#000}
 .mainSectionSrolling{min-height:100dvh}
-/* Hero: full-width square photo, normal flow (no sticky overlap) */
+/* Full-width photo with a shorter crop on mobile. */
 .mainSectionSrolling .userProfileMainDiv{position:relative;margin-bottom:0}
-.mainSectionSrolling .userProfileMainDiv .userProfileImage{width:100%;height:auto;aspect-ratio:1/1;border-radius:0}
+.mainSectionSrolling .userProfileMainDiv .userProfileImage{width:100%;height:auto;aspect-ratio:5/4;border-radius:0}
 .mainSectionSrolling .userProfileMainDiv .userProfileImage img{width:100%!important;height:100%!important;object-fit:cover;object-position:50% 35%}
 .mainSectionSrolling .userProfileMainDiv .userProfileImage:after{content:"";position:absolute;left:0;right:0;bottom:0;height:50%;background:linear-gradient(180deg,rgba(0,0,0,0) 0%,rgba(0,0,0,.55) 40%,rgba(0,0,0,.92) 70%,#000 82%);pointer-events:none;z-index:1}
 /* Name block sits on the bottom edge of the photo */
-.scrollview{top:0;margin-top:-84px;margin-bottom:0;z-index:2}
+.scrollview{top:0;margin-top:clamp(-80px,-19vw,-60px);margin-bottom:0;z-index:2}
 .scrollview .userDetais{display:block;width:100%;padding:0 20px;background:none}
 .scrollview .userDetais:after{display:none}
 .mainSectionSrolling .userDetais .profileName .nameWrapper{max-width:100%}
-#responsiveUsernameFont{font-size:clamp(26px,8.2vw,34px)!important;line-height:1.15;max-width:100%;text-shadow:0 2px 12px rgba(0,0,0,.45)}
-.mainSectionSrolling .userNameAndCount{margin-top:8px;opacity:1}
+#responsiveUsernameFont{font-size:clamp(24px,7.5vw,32px)!important;line-height:1.15;max-width:100%;text-shadow:0 2px 12px rgba(0,0,0,.45)}
+.mainSectionSrolling .userNameAndCount{margin-top:5px;opacity:1}
 /* Links */
-.scrollgroup{padding:22px 16px calc(28px + env(safe-area-inset-bottom,0px))}
+.scrollgroup{padding:clamp(16px,5vw,24px) 4vw calc(20px + env(safe-area-inset-bottom,0px))}
 .scrollgroup>div[aria-hidden="true"]{display:none}
 .listofalbum.profile-featured-links{width:100%!important;margin:0!important;padding:0!important;display:flex;flex-direction:column;flex-wrap:nowrap;gap:14px}
-.listofalbum .singlealbum.br-card{width:100%!important;aspect-ratio:16/10;margin:0!important}
+.listofalbum .singlealbum.br-card{width:100%!important;margin:0!important}
 /* Kill empty footer gap */
 .scrollview-footer{display:none}
 }
 
 /* ===== Privacy card ===== */
-.listofalbum .singlealbum.br-card{--accent:#ffffff;position:relative;display:block;overflow:hidden;isolation:isolate;height:auto!important;aspect-ratio:4/3;border-radius:20px;background:#0b0b0b!important;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease}
+.listofalbum .singlealbum.br-card{--accent:#ffffff;position:relative;display:block;overflow:hidden;isolation:isolate;height:auto!important;aspect-ratio:5/3;border-radius:clamp(12px,3vw,20px);background:#0b0b0b!important;box-shadow:0 12px 30px rgba(0,0,0,.55),inset 0 0 0 1px rgba(255,255,255,.08);text-decoration:none;-webkit-tap-highlight-color:transparent;transition:transform .25s ease,box-shadow .25s ease}
 .listofalbum .singlealbum.br-card[data-brand="privacy"]{--accent:#F7631B}
 .listofalbum .singlealbum.br-card .imgbox{position:absolute;inset:0;height:100%!important;z-index:1}
 .listofalbum .singlealbum.br-card .imgbox img{object-fit:cover;transition:transform .6s ease}
